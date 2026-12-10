@@ -1,0 +1,25 @@
+#include <iostream>
+#include "sorts.h"
+using namespace std;
+
+// сортировка простым обменом по возрастанию
+void pr_obmen_asc(int* mass, int n) {
+    for (int i = 0; i < n - 1; i++)//номер прохода
+        for (int j = 0; j < n - 1 - i; j++)//сравниваем соседние элементы
+            if (mass[j] > mass[j + 1]) {//соседние элементы стоят не по возрастанию
+                int t = mass[j];//меняем их местами
+                mass[j] = mass[j + 1];
+                mass[j + 1] = t;
+            }
+}
+
+// сортировка простым обменом по убыванию
+void pr_obmen_desc(int* mass, int n) {
+    for (int i = 0; i < n - 1; i++)//номер прохода
+        for (int j = 0; j < n - 1 - i; j++)//сравниваем соседние элементы 
+            if (mass[j] < mass[j + 1]) {//соседние элементы стоят не по убыванию
+                int t = mass[j];//меняем их местами
+                mass[j] = mass[j + 1];
+                mass[j + 1] = t;
+            }
+}
