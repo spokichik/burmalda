@@ -1,0 +1,105 @@
+#include <iostream>
+#include "sorts.h"
+using namespace std;
+
+// вывод массива на экран
+void vivod(int n, int arr[]) {
+    for (int i = 0; i < n; i++)
+        cout << arr[i] << "\t";
+    cout << endl;
+}
+
+// создание массива, его сортировка выбранным методом и вывод результата
+void zapusk(int sortirovka, int poryadok) {
+    int n;
+    cout << "Введите количество элементов массива: ";
+    cin >> n;
+
+    if (n > 0) {
+        int* mass = new int[n];//массив из n элементов
+        for (int i = 0; i < n; i++)
+            mass[i] = rand() % 100;//случайное число от 0 до 99
+
+        cout << "\nИсходный массив:" << endl;
+        vivod(n, mass);
+
+        if (sortirovka == 1 && poryadok == 1) pr_obmen_desc(mass, n);
+        if (sortirovka == 1 && poryadok == 2) pr_obmen_asc(mass, n);
+        if (sortirovka == 2 && poryadok == 1) pr_vibor_desc(mass, n);
+        if (sortirovka == 2 && poryadok == 2) pr_vibor_asc(mass, n);
+        if (sortirovka == 3 && poryadok == 1) bin_vst_desc(mass, n);
+        if (sortirovka == 3 && poryadok == 2) bin_vst_asc(mass, n);
+        if (sortirovka == 4 && poryadok == 1) sort_shell_desc(mass, n);
+        if (sortirovka == 4 && poryadok == 2) sort_shell_asc(mass, n);
+        if (sortirovka == 5 && poryadok == 1) sort_quick_desc(mass, n);
+        if (sortirovka == 5 && poryadok == 2) sort_quick_asc(mass, n);
+        if (sortirovka == 6 && poryadok == 1) sort_vnesh_desc(mass, n);
+        if (sortirovka == 6 && poryadok == 2) sort_vnesh_asc(mass, n);
+
+        cout << "Отсортированный массив:" << endl;
+        vivod(n, mass);
+    }
+    else {
+        cout << "Проверьте введенное количество элементов." << endl;
+    }
+}
+
+// меню выбора сортировки (poryadok: 1 - по убыванию, 2 - по возрастанию)
+void menu_sortirovok(int poryadok) {
+    int action;
+    bool flag = true;
+    while (flag) {
+        cout << "\nВыберите сортировку:" << endl;
+        cout << "1. Простой обмен" << endl;
+        cout << "2. Простой выбор" << endl;
+        cout << "3. Бинарные вставки" << endl;
+        cout << "4. Шелла" << endl;
+        cout << "5. Быстрая" << endl;
+        cout << "6. Внешняя" << endl;
+        cout << "0. Выйти" << endl;
+
+        cout << "Ответ: ";
+        cin >> action;
+        switch (action)
+        {
+        case 0: flag = false; break;
+        case 1: zapusk(1, poryadok); break;
+        case 2: zapusk(2, poryadok); break;
+        case 3: zapusk(3, poryadok); break;
+        case 4: zapusk(4, poryadok); break;
+        case 5: zapusk(5, poryadok); break;
+        case 6: zapusk(6, poryadok); break;
+
+        default: cout << "Выбранной сортировки нет." << endl;
+            break;
+        }
+    }
+}
+
+int main()
+{
+    setlocale(LC_ALL, "rus");
+    srand(time(0));//чтобы при каждом запуске массивы были разными
+    int action;
+    bool flag = true;
+    while (flag) {
+        cout << "\nВыберите действие:" << endl;
+        cout << "1. Сортировка массива по убыванию" << endl;
+        cout << "2. Сортировка массива по возрастанию" << endl;
+        cout << "0. Выйти" << endl;
+
+        cout << "Ответ: ";
+        cin >> action;
+        switch (action)
+        {
+        case 0: cout << "Выход..." << endl; flag = false; break;
+        case 1: menu_sortirovok(1); break;
+        case 2: menu_sortirovok(2); break;
+
+        default: cout << "Выбранного действия нет." << endl;
+            break;
+        }
+    }
+
+    return 0;
+}
