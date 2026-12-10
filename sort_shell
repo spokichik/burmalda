@@ -1,0 +1,33 @@
+#include <iostream>
+#include "sorts.h"
+using namespace std;
+
+// сортировка Шелла по возрастанию
+void sort_shell_asc(int* mass, int n) {
+    for (int step = n / 2; step > 0; step = step / 2) {//step - расстояние между сравниваемыми элементами, каждый раз уменьшается вдвое
+        for (int i = step; i < n; i++) {//сортировка вставками для элементов, стоящих через step
+            int x = mass[i];//вставляемый элемент
+            int j = i;
+            while (j >= step && mass[j - step] > x) {//пока слева на расстоянии step стоит элемент больше x
+                mass[j] = mass[j - step];//сдвигаем его вправо
+                j = j - step;
+            }
+            mass[j] = x;//ставим x на найденное место
+        }
+    }
+}
+
+// сортировка Шелла по убыванию
+void sort_shell_desc(int* mass, int n) {
+    for (int step = n / 2; step > 0; step = step / 2) {//расстояние между сравниваемыми элементами, каждый раз уменьшается вдвое
+        for (int i = step; i < n; i++) {//сортировка вставками для элементов, стоящих через step
+            int x = mass[i];//вставляемый элемент
+            int j = i;
+            while (j >= step && mass[j - step] < x) {//пока слева на расстоянии step стоит элемент меньше x
+                mass[j] = mass[j - step];//сдвигаем его вправо
+                j = j - step;
+            }
+            mass[j] = x;//ставим x на найденное место
+        }
+    }
+}
