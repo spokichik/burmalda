@@ -1,0 +1,185 @@
+#include <iostream>
+#include <fstream>//для внешней сортировки нужны файлы
+#include "sorts.h"
+using namespace std;
+
+// внешняя сортировка (прямое слияние) по возрастанию
+// числа хранятся в файлах: vnesh_a - основной, vnesh_b и vnesh_c - вспомогательные
+void sort_vnesh_asc(int* mass, int n) {
+    ofstream zapis_a;//поток для записи в файл A
+    zapis_a.open("vnesh_a.txt");
+    for (int i = 0; i < n; i++)//записываем весь массив в файл A
+        zapis_a << mass[i] << " ";
+    zapis_a.close();
+
+    for (int len = 1; len < n; len = len * 2) {//len - длина серии, на каждом шаге удваивается
+        // 1)серии по len чисел из файла A по очереди записываем в файлы B и C
+        ifstream chtenie_a;
+        chtenie_a.open("vnesh_a.txt");
+        ofstream zapis_b;
+        zapis_b.open("vnesh_b.txt");
+        ofstream zapis_c;
+        zapis_c.open("vnesh_c.txt");
+        int nb = 0;//сколько чисел попало в файл B
+        int nc = 0;//сколько чисел попало в файл C
+        int x;//текущее число
+        for (int i = 0; i < n; i++) {
+            chtenie_a >> x;//читаем очередное число из A
+            if ((i / len) % 2 == 0) {//номер серии четный, значит пишем в B
+                zapis_b << x << " ";
+                nb++;
+            }
+            else {//номер серии нечетный, значит пишем в C
+                zapis_c << x << " ";
+                nc++;
+            }
+        }
+        chtenie_a.close();
+        zapis_b.close();
+        zapis_c.close();
+
+        // 2) пары серий сливаем в одну серию в файле A
+        ifstream chtenie_b;
+        chtenie_b.open("vnesh_b.txt");
+        ifstream chtenie_c;
+        chtenie_c.open("vnesh_c.txt");
+        ofstream zapis_a2;
+        zapis_a2.open("vnesh_a.txt");
+        int ostb = nb;//сколько чисел еще не прочитано в B
+        int ostc = nc;//сколько чисел еще не прочитано в C
+        int pary = (n + 2 * len - 1) / (2 * len);//количество пар серий
+        for (int p = 0; p < pary; p++) {//обрабатываем пары серий по очереди
+            int lb = len;//длина серии из B
+            if (ostb < lb)
+                lb = ostb;
+            int lc = len;//длина серии из C
+            if (ostc < lc)
+                lc = ostc;
+            ostb = ostb - lb;
+            ostc = ostc - lc;
+
+            int ib = 0;//сколько чисел уже взято из серии B
+            int ic = 0;//сколько чисел уже взято из серии C
+            int xb = 0;//текущее число серии B
+            int xc = 0;//текущее число серии C
+            if (lb > 0)
+                chtenie_b >> xb;
+            if (lc > 0)
+                chtenie_c >> xc;
+
+            for (int k = 0; k < lb + lc; k++) {//выбираем по одному числу пока обе серии не закончатся
+                if (ic == lc || (ib < lb && xb <= xc)) {//серия C закончилась или число из B меньше либо равно
+                    zapis_a2 << xb << " ";//берем число из B
+                    ib++;
+                    if (ib < lb)
+                        chtenie_b >> xb;//читаем следующее число серии B
+                }
+                else {//берем число из C
+                    zapis_a2 << xc << " ";
+                    ic++;
+                    if (ic < lc)
+                        chtenie_c >> xc;//читаем следующее число серии C
+                }
+            }
+        }
+        chtenie_b.close();
+        chtenie_c.close();
+        zapis_a2.close();
+    }
+
+    ifstream chtenie_a2;//читаем отсортированные числа из файла A обратно в массив
+    chtenie_a2.open("vnesh_a.txt");
+    for (int i = 0; i < n; i++)
+        chtenie_a2 >> mass[i];
+    chtenie_a2.close();
+}
+
+// внешняя сортировка по убыванию
+// отличие от сортировки по возрастанию только в одном месте: при слиянии берется большее число
+void sort_vnesh_desc(int* mass, int n) {
+    ofstream zapis_a;//поток для записи в файл A
+    zapis_a.open("vnesh_a.txt");
+    for (int i = 0; i < n; i++)//записываем весь массив в файл A
+        zapis_a << mass[i] << " ";
+    zapis_a.close();
+
+    for (int len = 1; len < n; len = len * 2) {
+        ifstream chtenie_a;
+        chtenie_a.open("vnesh_a.txt");
+        ofstream zapis_b;
+        zapis_b.open("vnesh_b.txt");
+        ofstream zapis_c;
+        zapis_c.open("vnesh_c.txt");
+        int nb = 0;//сколько чисел попало в файл B
+        int nc = 0;//сколько чисел попало в файл C
+        int x;//текущее число
+        for (int i = 0; i < n; i++) {
+            chtenie_a >> x;//читаем очередное число из A
+            if ((i / len) % 2 == 0) {//номер серии четный, значит пишем в B
+                zapis_b << x << " ";
+                nb++;
+            }
+            else {//номер серии нечетный, значит пишем в C
+                zapis_c << x << " ";
+                nc++;
+            }
+        }
+        chtenie_a.close();
+        zapis_b.close();
+        zapis_c.close();
+
+
+        ifstream chtenie_b;
+        chtenie_b.open("vnesh_b.txt");
+        ifstream chtenie_c;
+        chtenie_c.open("vnesh_c.txt");
+        ofstream zapis_a2;
+        zapis_a2.open("vnesh_a.txt");
+        int ostb = nb;//сколько чисел еще не прочитано в B
+        int ostc = nc;//сколько чисел еще не прочитано в C
+        int pary = (n + 2 * len - 1) / (2 * len);//количество пар серий
+        for (int p = 0; p < pary; p++) {//обрабатываем пары серий по очереди
+            int lb = len;//длина серии из B
+            if (ostb < lb)
+                lb = ostb;
+            int lc = len;//длина серии из C
+            if (ostc < lc)
+                lc = ostc;
+            ostb = ostb - lb;
+            ostc = ostc - lc;
+
+            int ib = 0;//сколько чисел уже взято из серии B
+            int ic = 0;//сколько чисел уже взято из серии C
+            int xb = 0;//текущее число серии B
+            int xc = 0;//текущее число серии C
+            if (lb > 0)
+                chtenie_b >> xb;
+            if (lc > 0)
+                chtenie_c >> xc;
+
+            for (int k = 0; k < lb + lc; k++) {//выбираем по одному числу, пока обе серии не закончатся
+                if (ic == lc || (ib < lb && xb >= xc)) {//серия C закончилась или число из B больше (равно)
+                    zapis_a2 << xb << " ";//берем число из B
+                    ib++;
+                    if (ib < lb)
+                        chtenie_b >> xb;//читаем следующее число серии B
+                }
+                else {//берем число из C
+                    zapis_a2 << xc << " ";
+                    ic++;
+                    if (ic < lc)
+                        chtenie_c >> xc;//читаем следующее число серии C
+                }
+            }
+        }
+        chtenie_b.close();
+        chtenie_c.close();
+        zapis_a2.close();
+    }
+
+    ifstream chtenie_a2;//читаем отсортированные числа из файла A обратно в массив
+    chtenie_a2.open("vnesh_a.txt");
+    for (int i = 0; i < n; i++)
+        chtenie_a2 >> mass[i];
+    chtenie_a2.close();
+}
