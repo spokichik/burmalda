@@ -1,0 +1,41 @@
+#include <iostream>
+#include "sorts.h"
+using namespace std;
+
+// сортировка бинарными вставками по возрастанию
+void bin_vst_asc(int* mass, int n) {
+    for (int i = 1; i < n; i++) {//часть mass[0..i-1] уже отсортирована
+        int x = mass[i];//вставляемый элемент
+        int left = 0;//границы области бинарного поиска места для x
+        int right = i;
+        while (left < right) {//пока область поиска не пуста
+            int mid = (left + right) / 2;//середина области
+            if (mass[mid] <= x)//x должен стоять правее середины
+                left = mid + 1;
+            else//x должен стоять левее середины (или на ее месте)
+                right = mid;
+        }
+        for (int j = i; j > left; j--)//сдвигаем элементы вправо, освобождая место
+            mass[j] = mass[j - 1];
+        mass[left] = x;//вставляем x на найденное место
+    }
+}
+
+// сортировка бинарными вставками по убыванию
+void bin_vst_desc(int* mass, int n) {
+    for (int i = 1; i < n; i++) {//часть mass[0..i-1] уже отсортирована
+        int x = mass[i];//вставляемый элемент
+        int left = 0;//границы области бинарного поиска места для x
+        int right = i;
+        while (left < right) {//пока область поиска не пуста
+            int mid = (left + right) / 2;//середина области
+            if (mass[mid] >= x)//x должен стоять правее середины
+                left = mid + 1;
+            else//x должен стоять левее середины (или на ее месте)
+                right = mid;
+        }
+        for (int j = i; j > left; j--)//сдвигаем элементы вправо, освобождая место
+            mass[j] = mass[j - 1];
+        mass[left] = x;//вставляем x на найденное место
+    }
+}
